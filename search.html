@@ -145,6 +145,7 @@ footer .foot-nav{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 12px}
 .wx-head{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;justify-content:space-between;margin-bottom:10px}
 .wx-date{font-size:18px;font-weight:700;font-family:var(--font-serif)}
 .wx-dow{color:var(--muted);font-size:14px}
+.wx-dayname{font-size:18px;font-weight:800;color:var(--accent)}
 .wx-sum{font-size:13px;color:var(--muted)}
 .wx-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
 @media (max-width:600px){.wx-strip{grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}}
@@ -275,7 +276,7 @@ main section,.ev-card,.news-item,.ev-day{scroll-margin-top:var(--stick,140px)}
 <a class="skip-link" href="#main">Към съдържанието</a>
 <header class="site-header"><div class="container"><div class="header-row"><a class="brand" href="index.html"><img src="favicon.svg" alt="" width="32" height="32"><span class="brand-name">Събития в София</span></a><span class="brand-date">неделя, 29 ноември 2026</span></div><nav class="nav" aria-label="Раздели"><div class="nav-inner"><a href="index.html">Начало</a><a href="news.html">Новини</a><a href="events.html">Събития</a><a href="vreme.html">Времето</a><a href="assistants.html">AI асистенти</a><a href="search.html" aria-current="page">🔍 Търсене</a></div></nav></div></header>
 <main id="main"><div class="container" id="top"><div class="page-hero"><p class="kicker">Търсене</p><h1>Търси в новините и събитията</h1><p class="lede">В новините и събитията — наведнъж.</p></div><div class="searchbar" role="search"><input id="q" type="search" placeholder="Напиши дума — например преход, джаз, концерт…" aria-label="Търси в новините и събитията"><p class="count-line" id="count" aria-live="polite"></p></div><div id="results"><p class="no-results">Напиши дума — търси в новините и събитията.</p></div></div></main>
-<footer><div class="container"><div class="foot-nav"><a href="index.html">Начало</a><a href="news.html">Новини</a><a href="events.html">Събития</a><a href="vreme.html">Времето</a><a href="assistants.html">AI асистенти</a><a href="search.html" aria-current="page">🔍 Търсене</a></div><p>Последно обновяване: 29.11.2026 08:28 · Обновява се автоматично на всеки час.</p><p><a href="feed.xml">RSS емисия — новините</a> · <a href="#top">Нагоре ↑</a></p></div></footer>
+<footer><div class="container"><div class="foot-nav"><a href="index.html">Начало</a><a href="news.html">Новини</a><a href="events.html">Събития</a><a href="vreme.html">Времето</a><a href="assistants.html">AI асистенти</a><a href="search.html" aria-current="page">🔍 Търсене</a></div><p>Последно обновяване: 29.11.2026 09:35 · Обновява се автоматично на всеки час.</p><p><a href="feed.xml">RSS емисия — новините</a> · <a href="#top">Нагоре ↑</a></p></div></footer>
 <button id="fabNav" class="fab-nav" type="button" aria-label="Раздели на страницата" title="Раздели на страницата">↑</button>
 <nav id="fabMenu" class="fab-menu" aria-label="Раздели на страницата"></nav>
 <div id="tip" class="tip" role="tooltip"></div>
@@ -383,7 +384,10 @@ window.addEventListener('resize', fitIframes);
   var q = document.getElementById('q');
   var countEl = document.getElementById('count');
   var noRes = document.getElementById('no-results');
-  var cat = 'all';
+  var catChips = tb.querySelectorAll('#catChips .fchip[data-cat]:not([data-cat="all"])');
+  var catTotal = catChips.length;
+  var activeCats = new Set();
+  catChips.forEach(function(b){ activeCats.add(b.dataset.cat); });
   var dayChips = tb.querySelectorAll('#newsDayChips .fchip[data-day]:not([data-day="all"])');
   var dayTotal = dayChips.length;
   var activeDays = new Set();
@@ -394,7 +398,7 @@ window.addEventListener('resize', fitIframes);
     document.querySelectorAll('.news-item').forEach(function(c){
       total++;
       var okQ = !needle || c.dataset.search.toLowerCase().indexOf(needle) !== -1;
-      var okCat = cat === 'all' || c.dataset.cat === cat;
+      var okCat = activeCats.has(c.dataset.cat);
       var okDay = activeDays.has(c.dataset.day);
       var hit = okQ && okCat && okDay;
       c.hidden = !hit;
@@ -412,7 +416,7 @@ window.addEventListener('resize', fitIframes);
       var sp = s.querySelector('h2 .count');
       if (sp) sp.textContent = '· ' + vis + ' новини';
     });
-    var filtered = needle || cat !== 'all' || activeDays.size !== dayTotal;
+    var filtered = needle || activeCats.size !== catTotal || activeDays.size !== dayTotal;
     if (countEl) countEl.textContent = filtered ? ('Показани: ' + visible + ' от ' + total) : '';
     if (noRes) noRes.hidden = visible > 0;
     var dc = document.getElementById('newsDayChips');
@@ -423,16 +427,47 @@ window.addEventListener('resize', fitIframes);
   // Панелът се отваря и затваря САМО с бутона (без автоматично свиване при скрол)
   setupToolbar(tb, tgl, function(){
     q.value = '';
-    cat = 'all';
-    tb.querySelectorAll('#catChips .fchip').forEach(function(x){ x.classList.toggle('on', x.dataset.cat === 'all'); });
+    setCats(function(){ return true; });
     setDays(function(){ return true; });
   }, function(){
-    return ((q.value || '').trim() ? 1 : 0) + (cat !== 'all' ? 1 : 0) + (activeDays.size !== dayTotal ? 1 : 0);
+    return ((q.value || '').trim() ? 1 : 0) + (activeCats.size !== catTotal ? 1 : 0) + (activeDays.size !== dayTotal ? 1 : 0);
   });
+  // Категории: като дните — могат да се избират няколко наведнъж (една, две,
+  // всички). Когато всички са избрани, клик изолира само тази категория;
+  // следващ клик върху друга я ДОБАВЯ към избора; клик върху избрана я маха.
+  // Ако се махне последната избрана категория, се връщат всички.
+  function setCats(pred){
+    var all = true;
+    tb.querySelectorAll('#catChips .fchip').forEach(function(b){
+      if (b.dataset.cat === 'all') return;
+      var on = pred(b.dataset.cat);
+      b.classList.toggle('on', on);
+      if (on) activeCats.add(b.dataset.cat); else activeCats.delete(b.dataset.cat);
+      if (!on) all = false;
+    });
+    var allBtn = tb.querySelector('#catChips .fchip[data-cat="all"]');
+    if (allBtn) allBtn.classList.toggle('on', all);
+    apply();
+  }
   tb.querySelectorAll('#catChips .fchip').forEach(function(b){
     b.addEventListener('click', function(){
-      tb.querySelectorAll('#catChips .fchip').forEach(function(x){ x.classList.remove('on'); });
-      b.classList.add('on'); cat = b.dataset.cat; apply();
+      var c = b.dataset.cat;
+      if (c === 'all') { setCats(function(){ return true; }); return; }
+      if (activeCats.size === catTotal) {
+        // Всички са избрани — клик изолира само тази категория. Проверката за
+        // „всички избрани" е ПЪРВА: has(c) преди нея прави изолирането
+        // недостижимо (при всички избрани has(c) винаги е вярно).
+        setCats(function(x){ return x === c; }); return;
+      }
+      if (activeCats.has(c)) {
+        activeCats.delete(c); b.classList.remove('on');
+        if (activeCats.size === 0) { setCats(function(){ return true; }); return; }
+      } else {
+        activeCats.add(c); b.classList.add('on');
+      }
+      var allBtn = tb.querySelector('#catChips .fchip[data-cat="all"]');
+      if (allBtn) allBtn.classList.toggle('on', activeCats.size === catTotal);
+      apply();
     });
   });
   // Дни: кликът ИЗБИРА дни — могат да се избират няколко наведнъж (един ден,
@@ -485,7 +520,7 @@ window.addEventListener('resize', fitIframes);
   q.addEventListener('input', apply);
 })();
 // Събития: ЕДИНЕН филтър — търсене + ден (няколко) + категория + източник +
-// разстояние + само безплатни / само нови / само с посочен час + Днес / Този уикенд
+// разстояние + Днес / Този уикенд
 (function(){
   var tb = document.getElementById('evFilters');
   if (!tb) return;
@@ -493,12 +528,11 @@ window.addEventListener('resize', fitIframes);
   var countEl = document.getElementById('count');
   var noRes = document.getElementById('no-results');
   var cat = '', src = '', dist = '';
-  var freeOnly = false, newOnly = false, timeOnly = false;
   var activeDays = new Set();
   tb.querySelectorAll('#evDayChips .fchip').forEach(function(b){ activeDays.add(b.dataset.day); });
   function anyFilter(){
     return (q.value || '').trim() !== '' || cat !== '' || src !== '' || dist !== '' ||
-      freeOnly || newOnly || timeOnly || activeDays.size !== tb.querySelectorAll('#evDayChips .fchip').length;
+      activeDays.size !== tb.querySelectorAll('#evDayChips .fchip').length;
   }
   function apply(){
     var needle = (q.value || '').trim().toLowerCase();
@@ -509,11 +543,8 @@ window.addEventListener('resize', fitIframes);
       var okCat = !cat || c.dataset.cat === cat;
       var okSrc = !src || c.dataset.src === src;
       var okDist = !dist || (dist === 'far' ? c.dataset.far === '1' : c.dataset.far === '0');
-      var okFree = !freeOnly || c.dataset.free === '1';
-      var okNew = !newOnly || c.dataset.new === '1';
-      var okTime = !timeOnly || c.dataset.time === '1';
       var okDay = activeDays.has(c.dataset.day);
-      var hit = okQ && okCat && okSrc && okDist && okFree && okNew && okTime && okDay;
+      var hit = okQ && okCat && okSrc && okDist && okDay;
       c.hidden = !hit;
       if (hit) visible++;
     });
@@ -534,15 +565,12 @@ window.addEventListener('resize', fitIframes);
   // Панелът се отваря и затваря САМО с бутона (без автоматично свиване при скрол)
   setupToolbar(tb, tgl, function(){
     q.value = ''; cat = ''; src = ''; dist = '';
-    freeOnly = false; newOnly = false; timeOnly = false;
     ['#evCatChips', '#evSrcChips', '#evDistChips'].forEach(function(sel){
       tb.querySelectorAll(sel + ' .fchip').forEach(function(x, i){ x.classList.toggle('on', i === 0); });
     });
-    ['evFreeBtn', 'evNewBtn', 'evTimeBtn'].forEach(function(id){ var b = document.getElementById(id); if (b) b.classList.remove('on'); });
     setDays(function(){ return true; });
   }, function(){
     return ((q.value || '').trim() ? 1 : 0) + (cat ? 1 : 0) + (src ? 1 : 0) + (dist ? 1 : 0) +
-      (freeOnly ? 1 : 0) + (newOnly ? 1 : 0) + (timeOnly ? 1 : 0) +
       (activeDays.size !== tb.querySelectorAll('#evDayChips .fchip').length ? 1 : 0);
   });
   tb.querySelectorAll('#evCatChips .fchip').forEach(function(b){
@@ -563,14 +591,6 @@ window.addEventListener('resize', fitIframes);
       b.classList.add('on'); dist = b.dataset.dist || ''; apply();
     });
   });
-  function toggleBtn(id, get, set){
-    var b = document.getElementById(id);
-    if (!b) return;
-    b.addEventListener('click', function(){ var v = !get(); set(v); b.classList.toggle('on', v); apply(); });
-  }
-  toggleBtn('evFreeBtn', function(){ return freeOnly; }, function(v){ freeOnly = v; });
-  toggleBtn('evNewBtn', function(){ return newOnly; }, function(v){ newOnly = v; });
-  toggleBtn('evTimeBtn', function(){ return timeOnly; }, function(v){ timeOnly = v; });
   // Дни: кликът ИЗБИРА дни — могат да се избират няколко наведнъж (един ден,
   // два дни, всички). Когато всички са избрани, клик изолира само този ден;
   // следващ клик върху друг ден го ДОБАВЯ към избора; клик върху избран ден
@@ -743,6 +763,16 @@ function setupToolbar(tb, tgl, resetFn, countFn){
   }
   if (tgl) tgl.addEventListener('click', function(){ open = !open; render(); });
   render();
+  // При скрол отвореният панел се затваря сам след няколко пиксела — иначе
+  // залепената лента закрива съдържанието. Скролът вътре в самия панел
+  // (overflow:auto) не стига до прозореца и не го затваря.
+  var lastY = window.scrollY || 0;
+  window.addEventListener('scroll', function(){
+    var y = window.scrollY || 0;
+    if (!open) { lastY = y; return; }
+    if (Math.abs(y - lastY) > 4) { open = false; render(); }
+    lastY = y;
+  }, {passive: true});
   var clr = tb.querySelector('.tb-clear');
   if (clr) clr.addEventListener('click', function(){
     resetFn();

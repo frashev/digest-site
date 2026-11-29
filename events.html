@@ -393,6 +393,7 @@ window.addEventListener('resize', fitIframes);
   var activeDays = new Set();
   dayChips.forEach(function(b){ activeDays.add(b.dataset.day); });
   function apply(){
+    if (tb._guardScroll) tb._guardScroll();
     var needle = (q.value || '').trim().toLowerCase();
     var visible = 0, total = 0;
     document.querySelectorAll('.news-item').forEach(function(c){
@@ -535,6 +536,7 @@ window.addEventListener('resize', fitIframes);
       activeDays.size !== tb.querySelectorAll('#evDayChips .fchip').length;
   }
   function apply(){
+    if (tb._guardScroll) tb._guardScroll();
     var needle = (q.value || '').trim().toLowerCase();
     var visible = 0, total = 0;
     document.querySelectorAll('.ev-card').forEach(function(c){
@@ -761,14 +763,25 @@ function setupToolbar(tb, tgl, resetFn, countFn){
     tb.classList.toggle('open', open);
     if (tgl) tgl.setAttribute('aria-expanded', String(open));
   }
-  if (tgl) tgl.addEventListener('click', function(){ open = !open; render(); });
-  render();
   // При скрол отвореният панел се затваря сам след няколко пиксела — иначе
   // залепената лента закрива съдържанието. Скролът вътре в самия панел
   // (overflow:auto) не стига до прозореца и не го затваря.
+  // ВНИМАНИЕ: отварянето/филтрирането мести съдържанието и браузърът
+  // коригира скрола (scroll anchoring) — този скок НЕ е скрол на потребителя
+  // и не бива да затваря панела. Затова след всяко отваряне и след всеки
+  // apply() се пази 500 мс прозорец, в който скрол събитията се поглъщат.
   var lastY = window.scrollY || 0;
+  var ignoreUntil = 0;
+  function guardScroll(){
+    ignoreUntil = Date.now() + 500;
+    lastY = window.scrollY || 0;
+  }
+  tb._guardScroll = guardScroll;
+  if (tgl) tgl.addEventListener('click', function(){ open = !open; render(); guardScroll(); });
+  render();
   window.addEventListener('scroll', function(){
     var y = window.scrollY || 0;
+    if (Date.now() < ignoreUntil) { lastY = y; return; }
     if (!open) { lastY = y; return; }
     if (Math.abs(y - lastY) > 4) { open = false; render(); }
     lastY = y;

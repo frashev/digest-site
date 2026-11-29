@@ -171,25 +171,30 @@ footer .foot-nav{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 12px}
 .fchip{padding:11px 14px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);font-size:14px;cursor:pointer;touch-action:manipulation;font-family:var(--font-sans);color:var(--ink)}
 .fchip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .fchip:hover{border-color:var(--accent)}
-/* Лента с филтри (Събития + Новини): ред с бутон + търсене + „Изчисти“;
-   панелът с чиповете се отваря САМО с бутона, ПЛАВА над съдържанието
-   (position:absolute — отварянето НЕ мести страницата и не предизвиква
-   scroll anchoring) и скролва вътре в себе си */
-.toolbar{background:rgba(255,255,255,.92);backdrop-filter:saturate(1.2) blur(10px);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-card);padding:10px;max-width:1048px;width:calc(100% - 32px);margin:16px auto 4px;position:sticky;top:120px;z-index:40}
+/* Лента с филтри (Събития + Новини): ред с търсене + „Изчисти“ най-горе на
+   страницата (НЕ е залепена — не взема място при четене). Бутонът „Филтри“
+   е плаващо кръгче долу вдясно, точно над стрелката; панелът с чиповете е
+   фиксиран лист над него и скролва вътре в себе си. ВНИМАНИЕ: лентата НЯМА
+   backdrop-filter — иначе fixed децата ѝ се позиционират спрямо нея, а не
+   спрямо прозореца. */
+.toolbar{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-card);padding:10px;max-width:1048px;width:calc(100% - 32px);margin:16px auto 4px}
 .tb-row{display:flex;gap:8px;align-items:center}
 .tb-row input{flex:1;min-width:0;width:auto;padding:11px 16px;border:1px solid var(--border-strong);border-radius:var(--r-pill);font-size:16px;font-family:var(--font-sans);background:var(--surface);color:var(--ink)}
 .tb-row input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
 .toolbar .btn{padding:10px 14px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);font-size:14px;cursor:pointer;touch-action:manipulation;font-family:var(--font-sans);color:var(--ink);min-height:44px;white-space:nowrap}
 .toolbar .btn:hover{border-color:var(--accent)}
 .toolbar .btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-.toolbar .filter-toggle{font-weight:700;display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:#fff;border-color:var(--accent)}
-.toolbar .filter-toggle:hover{background:var(--accent-dark);border-color:var(--accent-dark)}
-.toolbar.open .filter-toggle{background:var(--accent-dark);border-color:var(--accent-dark)}
-.toolbar .filter-toggle .tb-badge{background:#fff;color:var(--accent)}
+.toolbar .filter-toggle{position:fixed;right:18px;bottom:max(84px,calc(env(safe-area-inset-bottom) + 66px));z-index:61;width:54px;height:54px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--accent);color:#fff;border:0;cursor:pointer;touch-action:manipulation;box-shadow:0 6px 20px rgba(156,73,61,.35)}
+.toolbar .filter-toggle:hover{background:var(--accent-dark)}
+.toolbar.open .filter-toggle{background:var(--accent-dark)}
+.toolbar .filter-toggle .tb-badge{position:absolute;top:-5px;right:-5px;min-width:24px;height:24px;border:2px solid #fff;background:#fff;color:var(--accent)}
+body.fab-open .filter-toggle{opacity:0;pointer-events:none}
+@media (max-width:600px){.toolbar .filter-toggle{right:12px}}
 .tb-badge{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:var(--r-pill);background:var(--accent);color:#fff;font-size:12px;font-weight:700}
 .tb-badge[hidden],.tb-clear[hidden]{display:none}
 .tb-clear{color:var(--accent-dark)!important;font-weight:600}
-.tb-panel{display:none;position:absolute;left:0;right:0;top:100%;max-height:min(62vh,560px,calc(100dvh - var(--stick,200px) - 16px));overflow:auto;overscroll-behavior:contain;padding:10px 12px 12px;margin-top:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-card)}
+.tb-panel{display:none;position:fixed;right:18px;bottom:max(150px,calc(env(safe-area-inset-bottom) + 132px));z-index:60;width:min(430px,calc(100vw - 36px));max-height:min(68vh,560px);overflow:auto;overscroll-behavior:contain;padding:10px 12px 12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-lift)}
+@media (max-width:600px){.tb-panel{right:12px}}
 .toolbar.open .tb-panel{display:block}
 .toolbar .label{font-size:12px;font-weight:700;color:var(--muted);margin:12px 4px 2px;display:block;text-transform:uppercase;letter-spacing:.05em}
 .toolbar .chips{margin:4px 0}
@@ -702,16 +707,22 @@ window.addEventListener('resize', fitIframes);
   });
   btn.addEventListener('click', function(e){
     e.stopPropagation();
+    var willOpen = !menu.classList.contains('open');
     menu.classList.toggle('open');
+    document.body.classList.toggle('fab-open', willOpen);
+    if (willOpen) {
+      // Менюто със разделите не бива да се застъпва с бутона/листа за филтри
+      document.querySelectorAll('.filter-toggle[aria-expanded="true"]').forEach(function(b){ b.click(); });
+    }
   });
   menu.addEventListener('click', function(e){
-    if (e.target.tagName === 'A') menu.classList.remove('open');
+    if (e.target.tagName === 'A') { menu.classList.remove('open'); document.body.classList.remove('fab-open'); }
   });
   document.addEventListener('click', function(e){
-    if (!menu.contains(e.target) && e.target !== btn) menu.classList.remove('open');
+    if (!menu.contains(e.target) && e.target !== btn) { menu.classList.remove('open'); document.body.classList.remove('fab-open'); }
   });
   document.addEventListener('keydown', function(e){
-    if (e.key === 'Escape') menu.classList.remove('open');
+    if (e.key === 'Escape') { menu.classList.remove('open'); document.body.classList.remove('fab-open'); }
   });
 })();
 // Popup обяснение при hover върху елементи с data-tip
@@ -766,7 +777,7 @@ function setupToolbar(tb, tgl, resetFn, countFn){
     if (tgl) tgl.setAttribute('aria-expanded', String(open));
   }
   // При скрол отвореният панел се затваря сам след няколко пиксела — иначе
-  // залепената лента закрива съдържанието. Скролът вътре в самия панел
+  // листът закрива съдържанието. Скролът вътре в самия панел
   // (overflow:auto) не стига до прозореца и не го затваря.
   // ВНИМАНИЕ: филтрирането мести съдържанието (карти се крият/показват) и
   // браузърът коригира скрола (scroll anchoring) — този скок НЕ е скрол на
@@ -799,12 +810,11 @@ function setupToolbar(tb, tgl, resetFn, countFn){
   });
   tb._count = countFn;
   function stick(){
+    // --stick е само за scroll-margin на секциите (залепената шапка) —
+    // лентата вече НЕ е залепена и няма top.
     var h = document.querySelector('.site-header');
     var hh = h ? h.getBoundingClientRect().height : 0;
-    tb.style.top = (hh + 8) + 'px';
-    var row = tb.querySelector('.tb-row');
-    var rh = row ? row.getBoundingClientRect().height : 48;
-    document.documentElement.style.setProperty('--stick', Math.round(hh + rh + 44) + 'px');
+    document.documentElement.style.setProperty('--stick', Math.round(hh + 16) + 'px');
   }
   stick();
   window.addEventListener('resize', stick);

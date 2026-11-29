@@ -172,7 +172,9 @@ footer .foot-nav{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 12px}
 .fchip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .fchip:hover{border-color:var(--accent)}
 /* Лента с филтри (Събития + Новини): ред с бутон + търсене + „Изчисти“;
-   панелът с чиповете се отваря САМО с бутона и скролва вътре в себе си */
+   панелът с чиповете се отваря САМО с бутона, ПЛАВА над съдържанието
+   (position:absolute — отварянето НЕ мести страницата и не предизвиква
+   scroll anchoring) и скролва вътре в себе си */
 .toolbar{background:rgba(255,255,255,.92);backdrop-filter:saturate(1.2) blur(10px);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-card);padding:10px;max-width:1048px;width:calc(100% - 32px);margin:16px auto 4px;position:sticky;top:120px;z-index:40}
 .tb-row{display:flex;gap:8px;align-items:center}
 .tb-row input{flex:1;min-width:0;width:auto;padding:11px 16px;border:1px solid var(--border-strong);border-radius:var(--r-pill);font-size:16px;font-family:var(--font-sans);background:var(--surface);color:var(--ink)}
@@ -185,7 +187,7 @@ footer .foot-nav{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 12px}
 .tb-badge{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:var(--r-pill);background:var(--accent);color:#fff;font-size:12px;font-weight:700}
 .tb-badge[hidden],.tb-clear[hidden]{display:none}
 .tb-clear{color:var(--accent-dark)!important;font-weight:600}
-.tb-panel{display:none;max-height:min(62vh,560px,calc(100dvh - var(--stick,200px) - 16px));overflow:auto;overscroll-behavior:contain;padding:2px 2px 4px;margin-top:6px;border-top:1px solid var(--border)}
+.tb-panel{display:none;position:absolute;left:0;right:0;top:100%;max-height:min(62vh,560px,calc(100dvh - var(--stick,200px) - 16px));overflow:auto;overscroll-behavior:contain;padding:10px 12px 12px;margin-top:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-card)}
 .toolbar.open .tb-panel{display:block}
 .toolbar .label{font-size:12px;font-weight:700;color:var(--muted);margin:12px 4px 2px;display:block;text-transform:uppercase;letter-spacing:.05em}
 .toolbar .chips{margin:4px 0}
@@ -520,7 +522,7 @@ window.addEventListener('resize', fitIframes);
   });
   q.addEventListener('input', apply);
 })();
-// Събития: ЕДИНЕН филтър — търсене + ден (няколко) + категория + източник +
+// Събития: ЕДИНЕН филтър — търсене + ден (няколко) + категория +
 // разстояние + Днес / Този уикенд
 (function(){
   var tb = document.getElementById('evFilters');
@@ -528,11 +530,11 @@ window.addEventListener('resize', fitIframes);
   var q = document.getElementById('q');
   var countEl = document.getElementById('count');
   var noRes = document.getElementById('no-results');
-  var cat = '', src = '', dist = '';
+  var cat = '', dist = '';
   var activeDays = new Set();
   tb.querySelectorAll('#evDayChips .fchip').forEach(function(b){ activeDays.add(b.dataset.day); });
   function anyFilter(){
-    return (q.value || '').trim() !== '' || cat !== '' || src !== '' || dist !== '' ||
+    return (q.value || '').trim() !== '' || cat !== '' || dist !== '' ||
       activeDays.size !== tb.querySelectorAll('#evDayChips .fchip').length;
   }
   function apply(){
@@ -543,10 +545,9 @@ window.addEventListener('resize', fitIframes);
       total++;
       var okQ = !needle || c.dataset.search.toLowerCase().indexOf(needle) !== -1;
       var okCat = !cat || c.dataset.cat === cat;
-      var okSrc = !src || c.dataset.src === src;
       var okDist = !dist || (dist === 'far' ? c.dataset.far === '1' : c.dataset.far === '0');
       var okDay = activeDays.has(c.dataset.day);
-      var hit = okQ && okCat && okSrc && okDist && okDay;
+      var hit = okQ && okCat && okDist && okDay;
       c.hidden = !hit;
       if (hit) visible++;
     });
@@ -566,25 +567,19 @@ window.addEventListener('resize', fitIframes);
   var tgl = document.getElementById('evFilterToggle');
   // Панелът се отваря и затваря САМО с бутона (без автоматично свиване при скрол)
   setupToolbar(tb, tgl, function(){
-    q.value = ''; cat = ''; src = ''; dist = '';
-    ['#evCatChips', '#evSrcChips', '#evDistChips'].forEach(function(sel){
+    q.value = ''; cat = ''; dist = '';
+    ['#evCatChips', '#evDistChips'].forEach(function(sel){
       tb.querySelectorAll(sel + ' .fchip').forEach(function(x, i){ x.classList.toggle('on', i === 0); });
     });
     setDays(function(){ return true; });
   }, function(){
-    return ((q.value || '').trim() ? 1 : 0) + (cat ? 1 : 0) + (src ? 1 : 0) + (dist ? 1 : 0) +
+    return ((q.value || '').trim() ? 1 : 0) + (cat ? 1 : 0) + (dist ? 1 : 0) +
       (activeDays.size !== tb.querySelectorAll('#evDayChips .fchip').length ? 1 : 0);
   });
   tb.querySelectorAll('#evCatChips .fchip').forEach(function(b){
     b.addEventListener('click', function(){
       tb.querySelectorAll('#evCatChips .fchip').forEach(function(x){ x.classList.remove('on'); });
       b.classList.add('on'); cat = b.dataset.cat || ''; apply();
-    });
-  });
-  tb.querySelectorAll('#evSrcChips .fchip').forEach(function(b){
-    b.addEventListener('click', function(){
-      tb.querySelectorAll('#evSrcChips .fchip').forEach(function(x){ x.classList.remove('on'); });
-      b.classList.add('on'); src = b.dataset.src || ''; apply();
     });
   });
   tb.querySelectorAll('#evDistChips .fchip').forEach(function(b){
@@ -766,25 +761,27 @@ function setupToolbar(tb, tgl, resetFn, countFn){
   // При скрол отвореният панел се затваря сам след няколко пиксела — иначе
   // залепената лента закрива съдържанието. Скролът вътре в самия панел
   // (overflow:auto) не стига до прозореца и не го затваря.
-  // ВНИМАНИЕ: отварянето/филтрирането мести съдържанието и браузърът
-  // коригира скрола (scroll anchoring) — този скок НЕ е скрол на потребителя
-  // и не бива да затваря панела. Затова след всяко отваряне и след всеки
-  // apply() се пази 500 мс прозорец, в който скрол събитията се поглъщат.
-  var lastY = window.scrollY || 0;
+  // ВНИМАНИЕ: филтрирането мести съдържанието (карти се крият/показват) и
+  // браузърът коригира скрола (scroll anchoring) — този скок НЕ е скрол на
+  // потребителя и не бива да затваря панела. Затова след всяко отваряне и
+  // след всеки apply() се пази 1000 мс прозорец, в който скрол събитията се
+  // поглъщат. Прагът се мери от позицията при отваряне/утаяване (anchorY),
+  // не от последното събитие — иначе плавен скрол (PageDown) с малки стъпки
+  // никога не надвишава прага и панелът остава отворен.
+  var anchorY = window.scrollY || 0;
   var ignoreUntil = 0;
   function guardScroll(){
-    ignoreUntil = Date.now() + 500;
-    lastY = window.scrollY || 0;
+    ignoreUntil = Date.now() + 1000;
+    anchorY = window.scrollY || 0;
   }
   tb._guardScroll = guardScroll;
   if (tgl) tgl.addEventListener('click', function(){ open = !open; render(); guardScroll(); });
   render();
   window.addEventListener('scroll', function(){
     var y = window.scrollY || 0;
-    if (Date.now() < ignoreUntil) { lastY = y; return; }
-    if (!open) { lastY = y; return; }
-    if (Math.abs(y - lastY) > 4) { open = false; render(); }
-    lastY = y;
+    if (Date.now() < ignoreUntil) { anchorY = y; return; }
+    if (!open) { anchorY = y; return; }
+    if (Math.abs(y - anchorY) > 4) { open = false; render(); anchorY = y; }
   }, {passive: true});
   var clr = tb.querySelector('.tb-clear');
   if (clr) clr.addEventListener('click', function(){

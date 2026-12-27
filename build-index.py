@@ -4,7 +4,7 @@
 # лепкаво меню с къси етикети (активната страница е маркирана, менюто се
 # скролва до нея). Всяка страница е отделна:
 # index (начало), news (новини), events (събития), vreme,
-# scout (ако има), search (глобално търсене).
+# scout (ако има).
 # ДАННИТЕ СЕ ЧЕТАТ НА СТРАНИЦАТА, БЕЗ ОТВАРЯНЕ НА HTML ФАЙЛОВЕ:
 # - новини: статиите от най-новото издание се парсват и се показват директно
 #   (по дни и издания, с търсене и филтър по категория); старите издания не се показват.
@@ -13,11 +13,10 @@
 # - време: weather.html се вгражда директно (почасова прогноза 24ч x 7 дни).
 # - Подари Време: СКРИТО от сайта (25.11.2026, по искане на Philippe); източниците
 #   остават локално (podari-trips.json, podari-site.json, podari-map.html).
-# Малките файлове без скриптове се вграждат директно. Глобалното търсене
-# чете search.json. Без външни зависимости. Пуска се от publish.ps1 на PC-то.
+# Малките файлове без скриптове се вграждат директно. Без външни зависимости.
+# Пуска се от publish.ps1 на PC-то.
 # Изход: index.html, news.html, events.html, vreme.html,
-# scout.html,
-# search.html, search.json, feed.xml.
+# scout.html, feed.xml.
 import html as htmlmod
 from html.parser import HTMLParser
 import json
@@ -797,8 +796,6 @@ main section h2{font-size:clamp(24px,3vw,30px);line-height:1.15;margin:0 0 4px}
 .card li{margin:4px 0;font-size:15px}
 .card:hover{box-shadow:var(--shadow-lift)}
 .card .icon{font-size:26px}
-.searchbar{padding:14px 0 4px}
-.searchbar input{width:100%;padding:12px 18px;border:1px solid var(--border-strong);border-radius:var(--r-pill);font-size:16px;font-family:var(--font-sans);background:var(--surface);color:var(--ink)}
 .count-line{color:var(--muted);font-size:13px;margin:8px 0 0;min-height:18px}
 details.edition{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-card);margin:0 0 12px;overflow:hidden}
 details.edition summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-weight:600}
@@ -853,6 +850,7 @@ footer .foot-nav{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 12px}
 .wx-head{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;justify-content:space-between;margin-bottom:10px}
 .wx-date{font-size:18px;font-weight:700;font-family:var(--font-serif)}
 .wx-dow{color:var(--muted);font-size:14px}
+.wx-dayname{font-size:18px;font-weight:800;color:var(--accent)}
 .wx-sum{font-size:13px;color:var(--muted)}
 .wx-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
 @media (max-width:600px){.wx-strip{grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}}
@@ -878,21 +876,30 @@ footer .foot-nav{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 12px}
 .fchip{padding:11px 14px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);font-size:14px;cursor:pointer;touch-action:manipulation;font-family:var(--font-sans);color:var(--ink)}
 .fchip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .fchip:hover{border-color:var(--accent)}
-/* Лента с филтри (Събития + Новини): ред с бутон + търсене + „Изчисти“;
-   панелът с чиповете се отваря САМО с бутона и скролва вътре в себе си */
-.toolbar{background:rgba(255,255,255,.92);backdrop-filter:saturate(1.2) blur(10px);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-card);padding:10px;max-width:1048px;width:calc(100% - 32px);margin:16px auto 4px;position:sticky;top:120px;z-index:40}
+/* Лента с филтри (Събития + Новини): ред с търсене + „Изчисти“ най-горе на
+   страницата (НЕ е залепена — не взема място при четене). Бутонът „Филтри“
+   е плаващо кръгче долу вдясно, точно над стрелката; панелът с чиповете е
+   фиксиран лист над него и скролва вътре в себе си. ВНИМАНИЕ: лентата НЯМА
+   backdrop-filter — иначе fixed децата ѝ се позиционират спрямо нея, а не
+   спрямо прозореца. */
+.toolbar{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-card);padding:10px;max-width:1048px;width:calc(100% - 32px);margin:16px auto 4px}
 .tb-row{display:flex;gap:8px;align-items:center}
 .tb-row input{flex:1;min-width:0;width:auto;padding:11px 16px;border:1px solid var(--border-strong);border-radius:var(--r-pill);font-size:16px;font-family:var(--font-sans);background:var(--surface);color:var(--ink)}
 .tb-row input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
 .toolbar .btn{padding:10px 14px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);font-size:14px;cursor:pointer;touch-action:manipulation;font-family:var(--font-sans);color:var(--ink);min-height:44px;white-space:nowrap}
 .toolbar .btn:hover{border-color:var(--accent)}
 .toolbar .btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-.toolbar .filter-toggle{font-weight:700;display:inline-flex;align-items:center;gap:6px}
-.toolbar.open .filter-toggle{background:var(--accent-soft);border-color:var(--accent)}
+.toolbar .filter-toggle{position:fixed;right:18px;bottom:max(84px,calc(env(safe-area-inset-bottom) + 66px));z-index:61;width:54px;height:54px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--accent);color:#fff;border:0;cursor:pointer;touch-action:manipulation;box-shadow:0 6px 20px rgba(156,73,61,.35)}
+.toolbar .filter-toggle:hover{background:var(--accent-dark)}
+.toolbar.open .filter-toggle{background:var(--accent-dark)}
+.toolbar .filter-toggle .tb-badge{position:absolute;top:-5px;right:-5px;min-width:24px;height:24px;border:2px solid #fff;background:#fff;color:var(--accent)}
+body.fab-open .filter-toggle{opacity:0;pointer-events:none}
+@media (max-width:600px){.toolbar .filter-toggle{right:12px}}
 .tb-badge{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:var(--r-pill);background:var(--accent);color:#fff;font-size:12px;font-weight:700}
 .tb-badge[hidden],.tb-clear[hidden]{display:none}
 .tb-clear{color:var(--accent-dark)!important;font-weight:600}
-.tb-panel{display:none;max-height:min(62vh,560px,calc(100dvh - var(--stick,200px) - 16px));overflow:auto;overscroll-behavior:contain;padding:2px 2px 4px;margin-top:6px;border-top:1px solid var(--border)}
+.tb-panel{display:none;position:fixed;right:18px;bottom:max(150px,calc(env(safe-area-inset-bottom) + 132px));z-index:60;width:min(430px,calc(100vw - 36px));max-height:min(72vh,640px);overflow:auto;overscroll-behavior:contain;padding:10px 12px 12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-lift)}
+@media (max-width:600px){.tb-panel{right:12px}}
 .toolbar.open .tb-panel{display:block}
 .toolbar .label{font-size:12px;font-weight:700;color:var(--muted);margin:12px 4px 2px;display:block;text-transform:uppercase;letter-spacing:.05em}
 .toolbar .chips{margin:4px 0}
@@ -1083,18 +1090,22 @@ window.addEventListener('resize', fitIframes);
   var q = document.getElementById('q');
   var countEl = document.getElementById('count');
   var noRes = document.getElementById('no-results');
-  var cat = 'all';
+  var catChips = tb.querySelectorAll('#catChips .fchip[data-cat]:not([data-cat="all"])');
+  var catTotal = catChips.length;
+  var activeCats = new Set();
+  catChips.forEach(function(b){ activeCats.add(b.dataset.cat); });
   var dayChips = tb.querySelectorAll('#newsDayChips .fchip[data-day]:not([data-day="all"])');
   var dayTotal = dayChips.length;
   var activeDays = new Set();
   dayChips.forEach(function(b){ activeDays.add(b.dataset.day); });
   function apply(){
+    if (tb._guardScroll) tb._guardScroll();
     var needle = (q.value || '').trim().toLowerCase();
     var visible = 0, total = 0;
     document.querySelectorAll('.news-item').forEach(function(c){
       total++;
       var okQ = !needle || c.dataset.search.toLowerCase().indexOf(needle) !== -1;
-      var okCat = cat === 'all' || c.dataset.cat === cat;
+      var okCat = activeCats.has(c.dataset.cat);
       var okDay = activeDays.has(c.dataset.day);
       var hit = okQ && okCat && okDay;
       c.hidden = !hit;
@@ -1112,7 +1123,7 @@ window.addEventListener('resize', fitIframes);
       var sp = s.querySelector('h2 .count');
       if (sp) sp.textContent = '· ' + vis + ' новини';
     });
-    var filtered = needle || cat !== 'all' || activeDays.size !== dayTotal;
+    var filtered = needle || activeCats.size !== catTotal || activeDays.size !== dayTotal;
     if (countEl) countEl.textContent = filtered ? ('Показани: ' + visible + ' от ' + total) : '';
     if (noRes) noRes.hidden = visible > 0;
     var dc = document.getElementById('newsDayChips');
@@ -1123,16 +1134,47 @@ window.addEventListener('resize', fitIframes);
   // Панелът се отваря и затваря САМО с бутона (без автоматично свиване при скрол)
   setupToolbar(tb, tgl, function(){
     q.value = '';
-    cat = 'all';
-    tb.querySelectorAll('#catChips .fchip').forEach(function(x){ x.classList.toggle('on', x.dataset.cat === 'all'); });
+    setCats(function(){ return true; });
     setDays(function(){ return true; });
   }, function(){
-    return ((q.value || '').trim() ? 1 : 0) + (cat !== 'all' ? 1 : 0) + (activeDays.size !== dayTotal ? 1 : 0);
+    return ((q.value || '').trim() ? 1 : 0) + (activeCats.size !== catTotal ? 1 : 0) + (activeDays.size !== dayTotal ? 1 : 0);
   });
+  // Категории: като дните — могат да се избират няколко наведнъж (една, две,
+  // всички). Когато всички са избрани, клик изолира само тази категория;
+  // следващ клик върху друга я ДОБАВЯ към избора; клик върху избрана я маха.
+  // Ако се махне последната избрана категория, се връщат всички.
+  function setCats(pred){
+    var all = true;
+    tb.querySelectorAll('#catChips .fchip').forEach(function(b){
+      if (b.dataset.cat === 'all') return;
+      var on = pred(b.dataset.cat);
+      b.classList.toggle('on', on);
+      if (on) activeCats.add(b.dataset.cat); else activeCats.delete(b.dataset.cat);
+      if (!on) all = false;
+    });
+    var allBtn = tb.querySelector('#catChips .fchip[data-cat="all"]');
+    if (allBtn) allBtn.classList.toggle('on', all);
+    apply();
+  }
   tb.querySelectorAll('#catChips .fchip').forEach(function(b){
     b.addEventListener('click', function(){
-      tb.querySelectorAll('#catChips .fchip').forEach(function(x){ x.classList.remove('on'); });
-      b.classList.add('on'); cat = b.dataset.cat; apply();
+      var c = b.dataset.cat;
+      if (c === 'all') { setCats(function(){ return true; }); return; }
+      if (activeCats.size === catTotal) {
+        // Всички са избрани — клик изолира само тази категория. Проверката за
+        // „всички избрани" е ПЪРВА: has(c) преди нея прави изолирането
+        // недостижимо (при всички избрани has(c) винаги е вярно).
+        setCats(function(x){ return x === c; }); return;
+      }
+      if (activeCats.has(c)) {
+        activeCats.delete(c); b.classList.remove('on');
+        if (activeCats.size === 0) { setCats(function(){ return true; }); return; }
+      } else {
+        activeCats.add(c); b.classList.add('on');
+      }
+      var allBtn = tb.querySelector('#catChips .fchip[data-cat="all"]');
+      if (allBtn) allBtn.classList.toggle('on', activeCats.size === catTotal);
+      apply();
     });
   });
   // Дни: кликът ИЗБИРА дни — могат да се избират няколко наведнъж (един ден,
@@ -1184,36 +1226,32 @@ window.addEventListener('resize', fitIframes);
   });
   q.addEventListener('input', apply);
 })();
-// Събития: ЕДИНЕН филтър — търсене + ден (няколко) + категория + източник +
-// разстояние + само безплатни / само нови / само с посочен час + Днес / Този уикенд
+// Събития: ЕДИНЕН филтър — търсене + ден (няколко) + категория +
+// разстояние + Днес / Този уикенд
 (function(){
   var tb = document.getElementById('evFilters');
   if (!tb) return;
   var q = document.getElementById('q');
   var countEl = document.getElementById('count');
   var noRes = document.getElementById('no-results');
-  var cat = '', src = '', dist = '';
-  var freeOnly = false, newOnly = false, timeOnly = false;
+  var cat = '', dist = '';
   var activeDays = new Set();
   tb.querySelectorAll('#evDayChips .fchip').forEach(function(b){ activeDays.add(b.dataset.day); });
   function anyFilter(){
-    return (q.value || '').trim() !== '' || cat !== '' || src !== '' || dist !== '' ||
-      freeOnly || newOnly || timeOnly || activeDays.size !== tb.querySelectorAll('#evDayChips .fchip').length;
+    return (q.value || '').trim() !== '' || cat !== '' || dist !== '' ||
+      activeDays.size !== tb.querySelectorAll('#evDayChips .fchip').length;
   }
   function apply(){
+    if (tb._guardScroll) tb._guardScroll();
     var needle = (q.value || '').trim().toLowerCase();
     var visible = 0, total = 0;
     document.querySelectorAll('.ev-card').forEach(function(c){
       total++;
       var okQ = !needle || c.dataset.search.toLowerCase().indexOf(needle) !== -1;
       var okCat = !cat || c.dataset.cat === cat;
-      var okSrc = !src || c.dataset.src === src;
       var okDist = !dist || (dist === 'far' ? c.dataset.far === '1' : c.dataset.far === '0');
-      var okFree = !freeOnly || c.dataset.free === '1';
-      var okNew = !newOnly || c.dataset.new === '1';
-      var okTime = !timeOnly || c.dataset.time === '1';
       var okDay = activeDays.has(c.dataset.day);
-      var hit = okQ && okCat && okSrc && okDist && okFree && okNew && okTime && okDay;
+      var hit = okQ && okCat && okDist && okDay;
       c.hidden = !hit;
       if (hit) visible++;
     });
@@ -1233,16 +1271,13 @@ window.addEventListener('resize', fitIframes);
   var tgl = document.getElementById('evFilterToggle');
   // Панелът се отваря и затваря САМО с бутона (без автоматично свиване при скрол)
   setupToolbar(tb, tgl, function(){
-    q.value = ''; cat = ''; src = ''; dist = '';
-    freeOnly = false; newOnly = false; timeOnly = false;
-    ['#evCatChips', '#evSrcChips', '#evDistChips'].forEach(function(sel){
+    q.value = ''; cat = ''; dist = '';
+    ['#evCatChips', '#evDistChips'].forEach(function(sel){
       tb.querySelectorAll(sel + ' .fchip').forEach(function(x, i){ x.classList.toggle('on', i === 0); });
     });
-    ['evFreeBtn', 'evNewBtn', 'evTimeBtn'].forEach(function(id){ var b = document.getElementById(id); if (b) b.classList.remove('on'); });
     setDays(function(){ return true; });
   }, function(){
-    return ((q.value || '').trim() ? 1 : 0) + (cat ? 1 : 0) + (src ? 1 : 0) + (dist ? 1 : 0) +
-      (freeOnly ? 1 : 0) + (newOnly ? 1 : 0) + (timeOnly ? 1 : 0) +
+    return ((q.value || '').trim() ? 1 : 0) + (cat ? 1 : 0) + (dist ? 1 : 0) +
       (activeDays.size !== tb.querySelectorAll('#evDayChips .fchip').length ? 1 : 0);
   });
   tb.querySelectorAll('#evCatChips .fchip').forEach(function(b){
@@ -1251,26 +1286,12 @@ window.addEventListener('resize', fitIframes);
       b.classList.add('on'); cat = b.dataset.cat || ''; apply();
     });
   });
-  tb.querySelectorAll('#evSrcChips .fchip').forEach(function(b){
-    b.addEventListener('click', function(){
-      tb.querySelectorAll('#evSrcChips .fchip').forEach(function(x){ x.classList.remove('on'); });
-      b.classList.add('on'); src = b.dataset.src || ''; apply();
-    });
-  });
   tb.querySelectorAll('#evDistChips .fchip').forEach(function(b){
     b.addEventListener('click', function(){
       tb.querySelectorAll('#evDistChips .fchip').forEach(function(x){ x.classList.remove('on'); });
       b.classList.add('on'); dist = b.dataset.dist || ''; apply();
     });
   });
-  function toggleBtn(id, get, set){
-    var b = document.getElementById(id);
-    if (!b) return;
-    b.addEventListener('click', function(){ var v = !get(); set(v); b.classList.toggle('on', v); apply(); });
-  }
-  toggleBtn('evFreeBtn', function(){ return freeOnly; }, function(v){ freeOnly = v; });
-  toggleBtn('evNewBtn', function(){ return newOnly; }, function(v){ newOnly = v; });
-  toggleBtn('evTimeBtn', function(){ return timeOnly; }, function(v){ timeOnly = v; });
   // Дни: кликът ИЗБИРА дни — могат да се избират няколко наведнъж (един ден,
   // два дни, всички). Когато всички са избрани, клик изолира само този ден;
   // следващ клик върху друг ден го ДОБАВЯ към избора; клик върху избран ден
@@ -1378,16 +1399,22 @@ window.addEventListener('resize', fitIframes);
   });
   btn.addEventListener('click', function(e){
     e.stopPropagation();
+    var willOpen = !menu.classList.contains('open');
     menu.classList.toggle('open');
+    document.body.classList.toggle('fab-open', willOpen);
+    if (willOpen) {
+      // Менюто със разделите не бива да се застъпва с бутона/листа за филтри
+      document.querySelectorAll('.filter-toggle[aria-expanded="true"]').forEach(function(b){ b.click(); });
+    }
   });
   menu.addEventListener('click', function(e){
-    if (e.target.tagName === 'A') menu.classList.remove('open');
+    if (e.target.tagName === 'A') { menu.classList.remove('open'); document.body.classList.remove('fab-open'); }
   });
   document.addEventListener('click', function(e){
-    if (!menu.contains(e.target) && e.target !== btn) menu.classList.remove('open');
+    if (!menu.contains(e.target) && e.target !== btn) { menu.classList.remove('open'); document.body.classList.remove('fab-open'); }
   });
   document.addEventListener('keydown', function(e){
-    if (e.key === 'Escape') menu.classList.remove('open');
+    if (e.key === 'Escape') { menu.classList.remove('open'); document.body.classList.remove('fab-open'); }
   });
 })();
 // Popup обяснение при hover върху елементи с data-tip
@@ -1441,8 +1468,31 @@ function setupToolbar(tb, tgl, resetFn, countFn){
     tb.classList.toggle('open', open);
     if (tgl) tgl.setAttribute('aria-expanded', String(open));
   }
-  if (tgl) tgl.addEventListener('click', function(){ open = !open; render(); });
+  // При скрол отвореният панел се затваря сам след няколко пиксела — иначе
+  // листът закрива съдържанието. Скролът вътре в самия панел
+  // (overflow:auto) не стига до прозореца и не го затваря.
+  // ВНИМАНИЕ: филтрирането мести съдържанието (карти се крият/показват) и
+  // браузърът коригира скрола (scroll anchoring) — този скок НЕ е скрол на
+  // потребителя и не бива да затваря панела. Затова след всяко отваряне и
+  // след всеки apply() се пази 1000 мс прозорец, в който скрол събитията се
+  // поглъщат. Прагът се мери от позицията при отваряне/утаяване (anchorY),
+  // не от последното събитие — иначе плавен скрол (PageDown) с малки стъпки
+  // никога не надвишава прага и панелът остава отворен.
+  var anchorY = window.scrollY || 0;
+  var ignoreUntil = 0;
+  function guardScroll(){
+    ignoreUntil = Date.now() + 1000;
+    anchorY = window.scrollY || 0;
+  }
+  tb._guardScroll = guardScroll;
+  if (tgl) tgl.addEventListener('click', function(){ open = !open; render(); guardScroll(); });
   render();
+  window.addEventListener('scroll', function(){
+    var y = window.scrollY || 0;
+    if (Date.now() < ignoreUntil) { anchorY = y; return; }
+    if (!open) { anchorY = y; return; }
+    if (Math.abs(y - anchorY) > 4) { open = false; render(); anchorY = y; }
+  }, {passive: true});
   var clr = tb.querySelector('.tb-clear');
   if (clr) clr.addEventListener('click', function(){
     resetFn();
@@ -1452,12 +1502,11 @@ function setupToolbar(tb, tgl, resetFn, countFn){
   });
   tb._count = countFn;
   function stick(){
+    // --stick е само за scroll-margin на секциите (залепената шапка) —
+    // лентата вече НЕ е залепена и няма top.
     var h = document.querySelector('.site-header');
     var hh = h ? h.getBoundingClientRect().height : 0;
-    tb.style.top = (hh + 8) + 'px';
-    var row = tb.querySelector('.tb-row');
-    var rh = row ? row.getBoundingClientRect().height : 48;
-    document.documentElement.style.setProperty('--stick', Math.round(hh + rh + 44) + 'px');
+    document.documentElement.style.setProperty('--stick', Math.round(hh + 16) + 'px');
   }
   stick();
   window.addEventListener('resize', stick);
@@ -1474,86 +1523,6 @@ function syncToolbar(tb){
   var clr = tb.querySelector('.tb-clear');
   if (clr) clr.hidden = n === 0;
 }
-"""
-
-SEARCH_JS = """
-(function(){
-  var q = document.getElementById('q');
-  var results = document.getElementById('results');
-  var countEl = document.getElementById('count');
-  var data = null;
-  function showStatus(msg){
-    results.replaceChildren();
-    var p = document.createElement('p');
-    p.className = 'no-results';
-    p.textContent = msg;
-    results.appendChild(p);
-  }
-  function safeResultHref(u){
-    if (typeof u !== 'string') return null;
-    u = u.trim();
-    if (!u || /[\\s<>"'`]/.test(u)) return null;
-    var lower = u.toLowerCase();
-    if (lower.indexOf('javascript:') === 0 || lower.indexOf('data:') === 0 ||
-        lower.indexOf('vbscript:') === 0 || lower.indexOf('file:') === 0) return null;
-    if (/^[a-z][a-z0-9+.-]*:/i.test(u)) return null;
-    if (!/^([\\w%./-]+\\.html(?:#[\\w%./-]+)?|#[\\w%./-]+)$/.test(u)) return null;
-    return u;
-  }
-  function appendResultCard(entry){
-    var card = document.createElement('article');
-    card.className = 'result-card';
-    var h3 = document.createElement('h3');
-    var a = document.createElement('a');
-    var href = safeResultHref(entry.u);
-    if (href) a.href = href;
-    else { a.href = '#'; a.setAttribute('aria-disabled', 'true'); }
-    a.textContent = entry.t || '';
-    h3.appendChild(a);
-    card.appendChild(h3);
-    var meta = document.createElement('p');
-    meta.className = 'meta';
-    var metaText = entry.k || '';
-    if (entry.d) metaText += (metaText ? ' · ' : '') + entry.d;
-    meta.textContent = metaText;
-    card.appendChild(meta);
-    if (entry.s) {
-      var body = document.createElement('p');
-      body.textContent = entry.s;
-      card.appendChild(body);
-    }
-    return card;
-  }
-  function render(needle){
-    needle = (needle || '').trim().toLowerCase();
-    if (!data) { showStatus('Зареждам индекса…'); return; }
-    if (!needle) {
-      showStatus('Напиши дума — търси в изданията и събитията.');
-      countEl.textContent = '';
-      return;
-    }
-    var all = data.filter(function(e){
-      return (e.t + ' ' + e.s + ' ' + e.k).toLowerCase().indexOf(needle) !== -1;
-    });
-    var hits = all.slice(0, 40);
-    countEl.textContent = all.length > hits.length ? ('Показани: ' + hits.length + ' от ' + all.length + ' — уточни търсенето') : ('Намерени: ' + all.length);
-    if (!hits.length) {
-      showStatus('Няма съвпадения — опитай с по-кратка дума.');
-      return;
-    }
-    results.replaceChildren();
-    hits.forEach(function(e){ results.appendChild(appendResultCard(e)); });
-  }
-  fetch('search.json').then(function(r){ return r.json(); }).then(function(j){
-    data = j; render(q.value);
-  }).catch(function(){
-    showStatus('Индексът не се зареди — опитай отново след малко.');
-  });
-  q.addEventListener('input', function(){ render(q.value); });
-  var params = new URLSearchParams(location.search);
-  if (params.get('q')) { q.value = params.get('q'); }
-  render(q.value);
-})();
 """
 
 PODARI_JS = r"""
@@ -1750,7 +1719,6 @@ def main():
     for sec_id, nav_label, _t, _i, _f, _e in single_defs:
         pages.append((sec_id, nav_label, sec_id + ".html"))
     pages.append(("prompts", "Prompts", "prompts.html"))
-    pages.append(("search", "🔍 Търсене", "search.html"))
 
     updated_ts = 0
     for name in list(texts) + list(singles):
@@ -2041,8 +2009,8 @@ def main():
             'без да отваряш отделни файлове.</p></div></div>'
             '<div class="toolbar" id="newsFilters">'
             '<div class="tb-row" role="search">'
-            '<button type="button" class="btn filter-toggle" id="newsFilterToggle" aria-expanded="false" aria-controls="newsPanel">'
-            '<span aria-hidden="true">☰</span> Филтри <span class="tb-badge" hidden></span></button>'
+            '<button type="button" class="btn filter-toggle" id="newsFilterToggle" aria-expanded="false" aria-controls="newsPanel" aria-label="Филтри" title="Филтри">'
+            '<svg viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg><span class="tb-badge" hidden></span></button>'
             '<input id="q" type="search" placeholder="Търси в новините…" aria-label="Търси в новините">'
             '<button type="button" class="btn tb-clear" hidden>✕ <span class="tb-clear-txt">Изчисти</span></button>'
             '</div><div class="tb-panel" id="newsPanel">'
@@ -2092,10 +2060,6 @@ def main():
         ev_cat_chips = ('<button type="button" class="fchip on" data-cat="">Всички</button>' +
                         "".join('<button type="button" class="fchip" data-cat="%s">%s</button>'
                                 % (esc(c), esc(c)) for c in ev_cats))
-        ev_srcs = sorted({src_label(e.get("source")) for e in upcoming})
-        ev_src_chips = ('<button type="button" class="fchip on" data-src="">Всички</button>' +
-                        "".join('<button type="button" class="fchip" data-src="%s">%s</button>'
-                                % (esc(s), esc(s)) for s in ev_srcs))
         events_body = (
             '<div class="container" id="top"><div class="page-hero">'
             '<p class="kicker">Събития</p><h1>Събития — от днес нататък</h1>'
@@ -2103,8 +2067,8 @@ def main():
             'подредени по дни. Старите не се показват.</p></div></div>'
             '<div class="toolbar" id="evFilters">'
             '<div class="tb-row" role="search">'
-            '<button type="button" class="btn filter-toggle" id="evFilterToggle" aria-expanded="false" aria-controls="evPanel">'
-            '<span aria-hidden="true">☰</span> Филтри <span class="tb-badge" hidden></span></button>'
+            '<button type="button" class="btn filter-toggle" id="evFilterToggle" aria-expanded="false" aria-controls="evPanel" aria-label="Филтри" title="Филтри">'
+            '<svg viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg><span class="tb-badge" hidden></span></button>'
             '<input id="q" type="search" placeholder="Търси в събитията…" aria-label="Търси в събитията">'
             '<button type="button" class="btn tb-clear" hidden>✕ <span class="tb-clear-txt">Изчисти</span></button>'
             '</div><div class="tb-panel" id="evPanel">'
@@ -2115,24 +2079,17 @@ def main():
             '<button type="button" class="btn" id="evToday">📅 Днес</button>'
             '<span class="label">Категории:</span>'
             '<div class="chips" id="evCatChips">%s</div>'
-            '<span class="label">Източник:</span>'
-            '<div class="chips" id="evSrcChips">%s</div>'
             '<span class="label">Разстояние:</span>'
             '<div class="chips" id="evDistChips">'
             '<button type="button" class="fchip on" data-dist="">Всички</button>'
             '<button type="button" class="fchip" data-dist="sofia">София</button>'
             '<button type="button" class="fchip" data-dist="far">🚗 По-далече</button></div>'
-            '<span class="label">Още:</span>'
-            '<div class="chips">'
-            '<button type="button" class="fchip" id="evFreeBtn">🆓 само безплатни</button>'
-            '<button type="button" class="fchip" id="evNewBtn">🆕 само нови</button>'
-            '<button type="button" class="fchip" id="evTimeBtn">⏰ само с посочен час</button></div>'
             '</div></div>'
             '<div class="result-bar"><p class="count-line" id="count" aria-live="polite"></p>'
             '<p class="no-results" id="no-results" hidden>Няма съвпадения. Пробвай друга дума или „✕ Изчисти“ филтрите.</p></div>'
             '%s'
             % (len(upcoming), free_count, new_count, ev_day_chips, ev_cat_chips,
-               ev_src_chips, "".join(ev_sections))
+               "".join(ev_sections))
         )
         sizes["events.html"] = write_page(
             "events.html", shell("events", "Събития", events_body))
@@ -2160,56 +2117,11 @@ def main():
         sizes[sec_id + ".html"] = write_page(
             sec_id + ".html", shell(sec_id, title, body))
 
-    # ================= ТЪРСЕНЕ =================
-    search_entries = []
-    for a in articles:
-        search_entries.append({
-            "t": a["title"],
-            "d": "%s · %s" % (a["day"], PART_LABEL.get(a["ed"], a["ed"])),
-            "k": "Новини",
-            "u": "news.html#day-%s" % a["day"].replace(".", "-"),
-            "s": a["text"][:300],
-        })
-    for e in upcoming:
-        dt = datetime.strptime(e["date"], "%Y-%m-%d")
-        search_entries.append({
-            "t": e.get("name", ""),
-            "d": "%s, %s %s · %s" % (fmt_date(dt), weekday_bg(dt),
-                                     (e.get("start") or ""), e.get("venue", "")),
-            "k": "Събития",
-            "u": "events.html#ev-%s" % e.get("number", ""),
-            "s": "%s %s" % (e.get("category", ""),
-                            truncate_text(e.get("description_bg", ""), 200)),
-        })
-    for sec_id, nav_label, title, intro, fname, emoji in single_defs:
-        if fname not in singles:
-            continue
-        search_entries.append({
-            "t": title, "d": "", "k": "Страница",
-            "u": "%s.html" % sec_id,
-            "s": plain_text(read_file(fname), 300),
-        })
-    with open(os.path.join(SITE_DIR, "search.json"), "w", encoding="utf-8") as f:
-        json.dump(search_entries, f, ensure_ascii=False)
-    search_body = (
-        '<div class="container" id="top"><div class="page-hero">'
-        '<p class="kicker">Търсене</p><h1>Търси в новините и събитията</h1>'
-        '<p class="lede">В новините и събитията — наведнъж.</p></div>'
-        '<div class="searchbar" role="search">'
-        '<input id="q" type="search" placeholder="Напиши дума — например преход, джаз, концерт…" aria-label="Търси в новините и събитията">'
-        '<p class="count-line" id="count" aria-live="polite"></p>'
-        '</div><div id="results"><p class="no-results">Напиши дума — търси в новините и събитията.</p></div>'
-        '</div>'
-    )
-    sizes["search.html"] = write_page(
-        "search.html", shell("search", "Търсене", search_body,
-                             extra_js='<script>' + SEARCH_JS + '</script>\n'))
 
     # ================= RSS =================
     with open(os.path.join(SITE_DIR, "feed.xml"), "w", encoding="utf-8") as f:
         f.write(build_feed(news))
     sizes["feed.xml"] = os.path.getsize(os.path.join(SITE_DIR, "feed.xml"))
-    sizes["search.json"] = os.path.getsize(os.path.join(SITE_DIR, "search.json"))
 
     counts = {
         "total": len(news) + len(upcoming) + len(singles),

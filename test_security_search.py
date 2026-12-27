@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression checks for XSS-safe search/FAB rendering (build-index.py)."""
+"""Regression checks for XSS-safe FAB rendering and page headers (build-index.py)."""
 import pathlib
 import re
 import subprocess
@@ -8,7 +8,6 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent
 BUILD = ROOT / "build-index.py"
-FIXTURE = ROOT / "tests" / "fixtures" / "search-xss-payload.json"
 
 
 def extract_js_const(name: str) -> str:
@@ -21,14 +20,6 @@ def extract_js_const(name: str) -> str:
 
 
 class TestSearchSecuritySource(unittest.TestCase):
-    def test_search_js_uses_safe_dom(self):
-        js = extract_js_const("SEARCH_JS")
-        self.assertNotIn("innerHTML", js)
-        self.assertNotIn("hits.map", js)
-        self.assertIn("safeResultHref", js)
-        self.assertIn("textContent", js)
-        self.assertIn("appendResultCard", js)
-
     def test_fab_menu_uses_safe_dom(self):
         js = extract_js_const("JS")
         idx = js.find("getElementById('fabMenu')")
@@ -47,12 +38,6 @@ class TestGeneratedOutput(unittest.TestCase):
             cwd=ROOT,
             capture_output=True,
         )
-
-    def test_search_html_reflects_safe_renderer(self):
-        html = (ROOT / "search.html").read_text(encoding="utf-8")
-        self.assertIn("safeResultHref", html)
-        self.assertNotIn("hits.map", html)
-        self.assertNotIn("results.innerHTML", html)
 
     def test_csp_meta_present(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -77,19 +62,6 @@ class TestGeneratedOutput(unittest.TestCase):
                 html,
                 msg="%s still uses menu.innerHTML" % name,
             )
-
-    def test_xss_fixture_renders_as_text_not_markup(self):
-        """Malicious titles in search.json must not become executable HTML in output JS."""
-        self.assertTrue(FIXTURE.is_file(), "missing XSS fixture")
-        payload = FIXTURE.read_text(encoding="utf-8")
-        self.assertIn("<script>", payload)
-        html = (ROOT / "search.html").read_text(encoding="utf-8")
-        # Generator ships safe client renderer; user data never concatenated into HTML strings.
-        self.assertIn("entry.t || ''", html)
-        self.assertNotRegex(
-            html,
-            re.compile(r"innerHTML\s*=\s*hits\.map", re.I),
-        )
 
 
 if __name__ == "__main__":

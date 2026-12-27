@@ -6,12 +6,11 @@
 
 Адрес: https://frashev.github.io/digest-site/
 
-Дизайн v2 (от 23.11.2026, ~09:00): МНОГОСТРАНИЧЕН — 11 страници:
+Дизайн v2 (от 23.11.2026, ~09:00): МНОГОСТРАНИЧЕН — 10 страници:
 `index.html` (начало: hero + днес + решетка с разделите), `news.html`,
 `events.html`, `week.html`, `vreme.html` (страницата е `vreme.html`,
 защото `weather.html` е файлът с прогнозата), `podari.html`,
-`radar.html`, `cars.html`, `aiplan.html`, `subs.html`, `search.html`
-(глобално търсене през `search.json`). Mobile-first, топла хартия
+`radar.html`, `cars.html`, `aiplan.html`, `subs.html`. Mobile-first, топла хартия
 (#FBF9F3), един тухлен акцент (#9C493D), лепкаво меню с къси етикети —
 активната страница е маркирана, менюто се скролва до нея, fade маска
 вдясно показва, че има още. Scrollspy е махнат (активната страница се
@@ -31,7 +30,7 @@
 `digest-tonight-*` и `events-tonight-*` имат собствен стил и не се пипат).
 
 Файлове в тази папка (източници — същите имена в `~/workspace/scripts/site/`):
-- `build-index.py` — генерира 11 страници + `search.json` + `feed.xml`
+- `build-index.py` — генерира 10 страници + `feed.xml`
   (сканира папката, класира изданията, вгражда малките файлове,
   останалото — iframe). Генерираните страници се изключват от
   сканирането (списък `GENERATED`), за да не се вземат за съдържание.

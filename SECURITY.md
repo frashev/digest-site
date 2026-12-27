@@ -4,8 +4,6 @@ Checklist for operators and reviewers. Scope: static GitHub Pages site generated
 
 ## XSS mitigation
 
-- [x] Global search (`search.html`): result titles, metadata, and snippets are rendered with `document.createElement` and `textContent`, not `innerHTML`.
-- [x] Search result links: client-side `safeResultHref()` accepts only relative `.html` paths and in-page `#fragments`; rejects `javascript:`, `data:`, and other external schemes.
 - [x] FAB section menu (floating nav): built with DOM APIs and `textContent`; fragment targets validated with `safeFragId()`.
 - [ ] Edition HTML files (`novini-*.html`, etc.) are produced upstream by Muse; review those pipelines separately if they accept untrusted input.
 
@@ -26,7 +24,7 @@ Checklist for operators and reviewers. Scope: static GitHub Pages site generated
 
 ### Platform limits (expected)
 
-GitHub Pages does not emit `Content-Security-Policy`, `Strict-Transport-Security`, or `X-Frame-Options` as HTTP response headers for this static site—only policies embedded in the HTML (e.g. meta CSP from `build-index.py`) apply. That meta CSP includes `'unsafe-inline'` for the bundled inline script and styles, so it is a secondary, softer layer; primary XSS control remains DOM rendering with `textContent` and validated hrefs (see **XSS mitigation** above). These constraints are normal for static Pages hosting and are not a gap in the DOM-based search/FAB hardening from PR #1.
+GitHub Pages does not emit `Content-Security-Policy`, `Strict-Transport-Security`, or `X-Frame-Options` as HTTP response headers for this static site—only policies embedded in the HTML (e.g. meta CSP from `build-index.py`) apply. That meta CSP includes `'unsafe-inline'` for the bundled inline script and styles, so it is a secondary, softer layer; primary XSS control remains DOM rendering with `textContent` and validated fragment targets (see **XSS mitigation** above). These constraints are normal for static Pages hosting and are not a gap in the DOM-based FAB hardening from PR #1.
 
 ## What the 2026-11-25 audit did **not** cover
 
@@ -39,5 +37,3 @@ GitHub Pages does not emit `Content-Security-Policy`, `Strict-Transport-Security
 ## Manual verification
 
 1. Run `python3 build-index.py` then `python3 test_security_search.py`.
-2. Open `search.html`, search for `Sofia` (or `София`); confirm results and links work.
-3. Temporarily merge `tests/fixtures/search-xss-payload.json` into `search.json`, reload search: titles show literal `<` characters; `javascript:` URLs must not navigate.

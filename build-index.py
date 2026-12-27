@@ -45,7 +45,8 @@ PART_EMOJI = {"morning": "🌅", "afternoon": "🌆", "evening": "🌙", "review
 # за единични файлове).
 GENERATED = ("index.html", "news.html", "events.html", "vreme.html",
              "podari.html", "radar.html", "cars.html", "aiplan.html",
-             "scout.html", "search.html", "assistants.html")
+             "scout.html", "search.html", "assistants.html",
+             "prompts.html")  # hand-written page, not an event
 
 MIN_SIZE = 1024
 
@@ -1748,6 +1749,7 @@ def main():
              ("events", "Събития", "events.html")]
     for sec_id, nav_label, _t, _i, _f, _e in single_defs:
         pages.append((sec_id, nav_label, sec_id + ".html"))
+    pages.append(("prompts", "Prompts", "prompts.html"))
     pages.append(("search", "🔍 Търсене", "search.html"))
 
     updated_ts = 0
